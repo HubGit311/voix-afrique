@@ -22,6 +22,26 @@
 // mémoire le temps de l'appel à Groq, jamais écrit sur disque ni conservé
 // nulle part — conformément à la politique de confidentialité d'Awa.
 
+const WHISPER_PROMPT = "Discours en français, prononcé à l'oral.";
+
+// Retire les passages que Whisper "invente" : segments quasi silencieux
+// avec une confiance très basse, ou boucles de répétition. Règles proches
+// de celles utilisées par Whisper lui-même pour écarter un segment.
+function cleanTranscript(data) {
+  const segs = Array.isArray(data.segments) ? data.segments : null;
+  if (!segs || segs.length === 0) return (data.text || '').trim();
+  const kept = segs.filter((sg) => {
+    const silentAndUnsure = (sg.no_speech_prob > 0.6) && (sg.avg_logprob < -1.0);
+    const looping = sg.compression_ratio > 2.4;
+    return !(silentAndUnsure || looping);
+  });
+  let text = kept.map((sg) => (sg.text || '').trim()).join(' ').replace(/\s+/g, ' ').trim();
+  // Si l'indice de contexte a été recopié tel quel, on le retire.
+  if (text === WHISPER_PROMPT) text = '';
+  text = text.split(WHISPER_PROMPT).join('').trim();
+  return text;
+}
+
 exports.handler = async (event) => {
   try {
     console.log('speech-to-text-sync: invocation reçue');
@@ -60,7 +80,17 @@ exports.handler = async (event) => {
       `--${boundary}\r\nContent-Disposition: form-data; name="language"\r\n\r\nfr\r\n`
     ));
     parts.push(Buffer.from(
-      `--${boundary}\r\nContent-Disposition: form-data; name="response_format"\r\n\r\njson\r\n`
+      `--${boundary}\r\nContent-Disposition: form-data; name="response_format"\r\n\r\nverbose_json\r\n`
+    ));
+    // Température 0 : transcription la plus stable, moins de mots inventés.
+    parts.push(Buffer.from(
+      `--${boundary}\r\nContent-Disposition: form-data; name="temperature"\r\n\r\n0\r\n`
+    ));
+    // Indice de contexte court (langue et style), pour mieux reconnaître
+    // le français oral. Volontairement neutre : un indice trop spécifique
+    // peut être recopié dans la transcription quand l'audio est silencieux.
+    parts.push(Buffer.from(
+      `--${boundary}\r\nContent-Disposition: form-data; name="prompt"\r\n\r\n${WHISPER_PROMPT}\r\n`
     ));
     parts.push(Buffer.from(
       `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="audio.${extension}"\r\nContent-Type: ${mimeType}\r\n\r\n`
@@ -87,12 +117,13 @@ exports.handler = async (event) => {
     }
 
     const data = await response.json();
-    console.log('speech-to-text-sync: transcription reçue, longueur texte =', (data.text || '').length);
+    const cleaned = cleanTranscript(data);
+    console.log('speech-to-text-sync: transcription reçue, brut =', (data.text || '').length, ', nettoyé =', cleaned.length);
 
     return {
       statusCode: 200,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: data.text || '' })
+      body: JSON.stringify({ text: cleaned })
     };
 
   } catch (err) {
