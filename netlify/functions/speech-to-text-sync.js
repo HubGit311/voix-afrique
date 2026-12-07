@@ -22,7 +22,10 @@
 // mémoire le temps de l'appel à Groq, jamais écrit sur disque ni conservé
 // nulle part — conformément à la politique de confidentialité d'Awa.
 
-const WHISPER_PROMPT = "Discours en français, prononcé à l'oral.";
+// Indice de contexte : Whisper a tendance à "nettoyer" l'oral et à supprimer
+// les hésitations. Un indice qui en contient l'incite à les transcrire
+// (indispensable pour détecter les mots parasites comme "euh").
+const WHISPER_PROMPT = "Euh, alors, hum, je pense que, euh, voilà, ben, donc, euh.";
 
 // Retire les passages que Whisper "invente" : segments quasi silencieux
 // avec une confiance très basse, ou boucles de répétition. Règles proches
@@ -86,9 +89,7 @@ exports.handler = async (event) => {
     parts.push(Buffer.from(
       `--${boundary}\r\nContent-Disposition: form-data; name="temperature"\r\n\r\n0\r\n`
     ));
-    // Indice de contexte court (langue et style), pour mieux reconnaître
-    // le français oral. Volontairement neutre : un indice trop spécifique
-    // peut être recopié dans la transcription quand l'audio est silencieux.
+    // Indice de contexte : français oral avec hésitations (voir WHISPER_PROMPT).
     parts.push(Buffer.from(
       `--${boundary}\r\nContent-Disposition: form-data; name="prompt"\r\n\r\n${WHISPER_PROMPT}\r\n`
     ));

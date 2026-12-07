@@ -2056,11 +2056,25 @@ async function fetchWithTimeout(url, options, timeoutMs=25000){
 function countWords(t){ return t.trim().split(/\s+/).filter(Boolean).length; }
 
 function detectParasites(t){
-  const MOTS=["euh","heu","hm","donc","voilà","genre","enfin","ben","bah","quoi"];
+  // Chaque mot parasite peut avoir plusieurs graphies selon la transcription
+  // ("euh", "euhh", "heu", "hum"...). Les bornes utilisent les lettres Unicode
+  // (\\p{L}) car \\b ne fonctionne pas avec les accents ("voilà").
+  const MOTS={
+    "euh":["e+u+h+","h+e+u+h*"],
+    "hm":["h+m+","h+u+m+"],
+    "donc":["donc"],
+    "voilà":["voilà"],
+    "genre":["genre"],
+    "enfin":["enfin"],
+    "ben":["ben"],
+    "bah":["bah"],
+    "quoi":["quoi"]
+  };
   const lower=t.toLowerCase(), found={};
-  MOTS.forEach(m=>{
-    const matches=lower.match(new RegExp(`\\b${m}\\b`,'g'));
-    if(matches) found[m]=matches.length;
+  Object.entries(MOTS).forEach(([cle,variantes])=>{
+    const re=new RegExp(`(?<![\\p{L}])(?:${variantes.join("|")})(?![\\p{L}])`,'gu');
+    const matches=lower.match(re);
+    if(matches) found[cle]=matches.length;
   });
   return found;
 }
