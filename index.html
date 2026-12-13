@@ -2055,6 +2055,38 @@ async function fetchWithTimeout(url, options, timeoutMs=25000){
 
 function countWords(t){ return t.trim().split(/\s+/).filter(Boolean).length; }
 
+// Filet de sécurité : si le coach donne un conseil de débit dans le mauvais sens
+// (ex : "ralentis" alors que le débit est trop LENT), on corrige ou on retire.
+function fixDebitDirection(fb, debit){
+  const TROP_LENT = /ralenti|trop rapide|moins vite|plus lentement|plus doucement/i;
+  const TROP_RAPIDE = /acc[ée]l[èe]r|trop lent|plus vite|plus rapidement/i;
+  const mauvais = debit < 120 ? TROP_LENT : debit > 150 ? TROP_RAPIDE : null;
+  if(!mauvais) return fb;
+  const bon = debit < 120
+    ? `Accélère légèrement : ${debit} mots/min, vise 120 à 150 pour plus de dynamisme.`
+    : `Ralentis un peu : ${debit} mots/min, vise 120 à 150 et marque des pauses.`;
+  const nettoyerTexte = (t) => {
+    if(typeof t !== 'string' || !mauvais.test(t)) return t;
+    const phrases = t.match(/[^.!?]+[.!?]*\s*/g) || [t];
+    const gardees = phrases.filter(s => !mauvais.test(s)).join('').trim();
+    return gardees || t.replace(mauvais, '');
+  };
+  if(Array.isArray(fb.ameliorations)){
+    let remplace = false;
+    fb.ameliorations = fb.ameliorations.map(a => {
+      if(typeof a === 'string' && mauvais.test(a)){
+        if(remplace) return null;
+        remplace = true;
+        return bon;
+      }
+      return a;
+    }).filter(Boolean);
+  }
+  fb.conseil_coach = nettoyerTexte(fb.conseil_coach);
+  fb.defi_suivant = nettoyerTexte(fb.defi_suivant);
+  return fb;
+}
+
 function detectParasites(t){
   // Chaque mot parasite peut avoir plusieurs graphies selon la transcription
   // ("euh", "euhh", "heu", "hum"...). Les bornes utilisent les lettres Unicode
@@ -2063,6 +2095,8 @@ function detectParasites(t){
     "euh":["e+u+h+","h+e+u+h*"],
     "hm":["h+m+","h+u+m+"],
     "donc":["donc"],
+    "du coup":["du\\s+coup"],
+    "en fait":["en\\s+fait"],
     "voilà":["voilà"],
     "genre":["genre"],
     "enfin":["enfin"],
@@ -2070,11 +2104,13 @@ function detectParasites(t){
     "bah":["bah"],
     "quoi":["quoi"]
   };
+  // Expressions légitimes une ou deux fois : comptées seulement si répétées.
+  const SEUILS={"en fait":3};
   const lower=t.toLowerCase(), found={};
   Object.entries(MOTS).forEach(([cle,variantes])=>{
     const re=new RegExp(`(?<![\\p{L}])(?:${variantes.join("|")})(?![\\p{L}])`,'gu');
     const matches=lower.match(re);
-    if(matches) found[cle]=matches.length;
+    if(matches && matches.length >= (SEUILS[cle]||1)) found[cle]=matches.length;
   });
   return found;
 }
@@ -3243,6 +3279,12 @@ async function runAnalysis(){
   const totalAnglicismes = Object.values(anglicismes).reduce((a,b)=>a+b,0);
   const fluency = computeFluencyScore(segmentTimestamps);
   const learnerFirstName = (currentUser && currentUser.displayName) ? currentUser.displayName.trim().split(/\s+/)[0] : null;
+  // Sens du débit calculé ici, pas par le modèle (il confondait lent et rapide).
+  const debitDirective = debit < 120
+    ? `DÉBIT : ${debit} mots/min = TROP LENT (repère 120 à 150). Si tu parles du débit, invite à ACCÉLÉRER légèrement. Interdit : "ralentis", "trop rapide", "moins vite", "plus lentement".`
+    : debit > 150
+      ? `DÉBIT : ${debit} mots/min = TROP RAPIDE (repère 120 à 150). Si tu parles du débit, invite à RALENTIR et à marquer des pauses. Interdit : "accélère", "trop lent", "plus vite".`
+      : `DÉBIT : ${debit} mots/min = DANS LA CIBLE (repère 120 à 150). Ne critique pas le débit et ne demande ni d'accélérer ni de ralentir.`;
 
   let feedback;
   let lastError = null;
@@ -3328,7 +3370,7 @@ Métriques analysées :
 - Mots parasites : ${JSON.stringify(parasites)} (total : ${totalParasites})
 - Anglicismes détectés : ${JSON.stringify(anglicismes)} (total : ${totalAnglicismes}) — si présents, mentionne-le dans les améliorations en suggérant l'alternative française (ex: "feedback" → "retour")
 
-ATTENTION au sens du débit, une confusion fréquente à éviter absolument : si le débit (${debit} mots/min) est INFÉRIEUR à 120, c'est TROP LENT — invite à accélérer, jamais à ralentir. Si le débit est SUPÉRIEUR à 150, c'est TROP RAPIDE — invite à ralentir, jamais à accélérer. Vérifie toujours ce sens avant d'écrire ta recommandation, ne te fie pas à une impression générale.
+${debitDirective}
 
 Repère de notation (à utiliser comme base, ajuste selon la qualité réelle) :
 - 40-55 : essai incomplet ou très hésitant, mais l'apprenant a osé se lancer
@@ -3384,7 +3426,7 @@ Génère un feedback bienveillant et motivant. Reste concis : chaque point fort 
         throw new Error("JSON reçu mais structure incomplète : " + cleanJson.slice(0,150));
       }
 
-      feedback = parsed;
+      feedback = currentEx.texteAttendu ? parsed : fixDebitDirection(parsed, debit);
     }catch(e){
       lastError = e;
       console.warn(`Tentative ${attempt}/2 échouée :`, e.message || e);
