@@ -2092,25 +2092,33 @@ function detectParasites(t){
   // ("euh", "euhh", "heu", "hum"...). Les bornes utilisent les lettres Unicode
   // (\\p{L}) car \\b ne fonctionne pas avec les accents ("voilà").
   const MOTS={
+    // Hésitations : toujours comptées, dès la première fois.
     "euh":["e+u+h+","h+e+u+h*"],
     "hm":["h+m+","h+u+m+"],
+    // Mots et expressions du vocabulaire courant : légitimes une fois,
+    // parasites seulement s'ils reviennent (voir SEUIL_REPETITION).
     "donc":["donc"],
     "du coup":["du\\s+coup"],
     "en fait":["en\\s+fait"],
     "voilà":["voilà"],
-    "genre":["genre"],
     "enfin":["enfin"],
+    "genre":["genre"],
+    "quoi":["quoi"],
     "ben":["ben"],
     "bah":["bah"],
-    "quoi":["quoi"]
+    "en gros":["en\\s+gros"],
+    "tu vois":["tu\\s+vois"],
+    "tu sais":["tu\\s+sais"],
+    "disons":["disons"],
+    "bref":["bref"]
   };
-  // Expressions légitimes une ou deux fois : comptées seulement si répétées.
-  const SEUILS={"en fait":3};
+  const SEUIL_REPETITION = 2;               // à partir de 2 fois : parasite
+  const SEUILS_PARTICULIERS = {"euh":1,"hm":1}; // hésitations : dès la 1re fois
   const lower=t.toLowerCase(), found={};
   Object.entries(MOTS).forEach(([cle,variantes])=>{
     const re=new RegExp(`(?<![\\p{L}])(?:${variantes.join("|")})(?![\\p{L}])`,'gu');
     const matches=lower.match(re);
-    if(matches && matches.length >= (SEUILS[cle]||1)) found[cle]=matches.length;
+    if(matches && matches.length >= (SEUILS_PARTICULIERS[cle]||SEUIL_REPETITION)) found[cle]=matches.length;
   });
   return found;
 }
