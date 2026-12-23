@@ -320,6 +320,31 @@
     text-transform:uppercase;color:var(--muted);margin:4px 0 10px;font-weight:600;
   }
   .free-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+  /* ── Exercices pratiques ── */
+  .free-row.four{grid-template-columns:1fr 1fr}
+  .free-card-compact .free-sub{font-family:'Quicksand',sans-serif;font-size:11px;color:var(--muted);line-height:1.3}
+  .pr-intro{background:linear-gradient(135deg,rgba(212,168,67,.12),rgba(212,168,67,.03));border:1px solid rgba(212,168,67,.3);border-radius:16px;padding:18px 20px;margin-bottom:22px}
+  .pr-intro-t{font-family:'Quicksand',sans-serif;font-weight:700;font-size:14px;color:var(--gold);margin-bottom:6px}
+  .pr-intro p{font-size:14px;line-height:1.6;color:var(--text)}
+  .pr-cat{background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:12px;overflow:hidden}
+  .pr-head{display:flex;align-items:center;gap:16px;padding:16px 20px;cursor:pointer;transition:background .2s ease}
+  .pr-head:hover{background:var(--card)}
+  .pr-ico{width:46px;height:46px;border-radius:12px;flex-shrink:0;background:rgba(212,168,67,.08);border:1px solid rgba(212,168,67,.2);display:flex;align-items:center;justify-content:center;font-size:22px}
+  .pr-ht{flex:1}
+  .pr-title{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:19px;color:var(--text);line-height:1.1}
+  .pr-desc{font-family:'Quicksand',sans-serif;font-size:12px;color:var(--muted);margin-top:3px}
+  .pr-chev{color:var(--gold);font-size:18px;transition:transform .2s ease}
+  .pr-cat.open .pr-chev{transform:rotate(90deg)}
+  .pr-body{display:none;padding:2px 20px 18px;border-top:1px solid var(--border)}
+  .pr-cat.open .pr-body{display:block}
+  .pr-ex{padding:14px 0;border-bottom:1px dashed var(--border)}
+  .pr-ex:last-child{border-bottom:none;padding-bottom:0}
+  .pr-ex-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:'Quicksand',sans-serif;font-weight:700;font-size:14px;color:var(--text);margin-bottom:6px}
+  .pr-dur{font-size:11px;font-weight:600;color:var(--gold);background:rgba(212,168,67,.12);border:1px solid rgba(212,168,67,.3);border-radius:10px;padding:2px 8px}
+  .pr-ex p{font-size:14px;line-height:1.65;color:var(--text)}
+  .pr-why{margin-top:6px;font-size:13px !important;color:var(--muted) !important;font-style:italic}
+  .pr-cta{margin-top:22px;text-align:center}
+
   .free-card-compact{
     background:linear-gradient(135deg,rgba(91,79,232,.1),rgba(91,79,232,.02));
     border:1px solid rgba(91,79,232,.3);border-radius:16px;padding:18px 14px;
@@ -619,7 +644,7 @@
   <div class="daily-card" id="daily-card-home" onclick="startDailyChallenge()"></div>
 
   <div class="section-label">Modes libres</div>
-  <div class="free-row" style="grid-template-columns:1fr 1fr 1fr">
+  <div class="free-row four">
     <div class="free-card-compact" onclick="openFreeContextModal()">
       <div class="free-icon">🎤</div>
       <div class="free-title" style="font-size:13px;margin-bottom:0">Discours Libre</div>
@@ -627,6 +652,10 @@
     <div class="free-card-compact" onclick="stopVoiceFeedback();showDictionPage()">
       <div class="free-icon">🗣️</div>
       <div class="free-title" style="font-size:13px;margin-bottom:0">Diction</div>
+    </div>
+    <div class="free-card-compact" onclick="stopVoiceFeedback();showPracticePage()">
+      <div class="free-icon">🧘</div>
+      <div class="free-title" style="font-size:13px;margin-bottom:0">Exercices pratiques</div>
     </div>
     <div class="free-card-compact" onclick="window.open('https://www.toastmasters.org/find-a-club','_blank')">
       <div class="free-icon">🤝</div>
@@ -725,6 +754,21 @@
   <div class="section-sub">Lis le virelangue à voix haute. Coach Awa compare ce qui a été dit au texte exact</div>
   <p style="color:var(--muted);font-size:13px;line-height:1.6;margin:-14px 0 20px;font-style:italic">La précision affichée compare ta transcription au texte attendu, un bon indice d'articulation claire, même si ce n'est pas une analyse directe du son. Un score parfois bas peut aussi venir d'une petite erreur de transcription automatique sur un virelangue difficile, pas forcément d'une mauvaise prononciation. Ne te décourage pas si ça arrive.</p>
   <div class="exercises" id="diction-list"></div>
+</div>
+
+<!-- ══ EXERCICES PRATIQUES ═══════════════════════════════════════════════════ -->
+<div id="page-practice" class="page">
+  <button class="back-btn" onclick="stopVoiceFeedback();goHome()">← Retour</button>
+  <div class="section-title">🧘 Exercices pratiques</div>
+  <div class="section-sub">Des gestes simples à travailler seul, sans micro, quand tu veux</div>
+  <div class="pr-intro">
+    <div class="pr-intro-t">⏱️ Routine express · 2 minutes avant de parler</div>
+    <p>Pieds bien posés, épaules relâchées, 3 grandes respirations (inspire 4 s, expire 6 s), un léger sourire, puis 2 secondes de silence avant ta première phrase.</p>
+  </div>
+  <div id="practice-list"></div>
+  <div class="pr-cta">
+    <button class="back-btn" style="margin:0 auto" onclick="goHome()">🎤 Mettre en pratique avec un exercice</button>
+  </div>
 </div>
 
 <!-- ══ DISCOURS STRUCTURÉ (sauvegardé) ═══════════════════════════════════════ -->
@@ -2087,6 +2131,25 @@ function fixDebitDirection(fb, debit){
   return fb;
 }
 
+// Corrige les erreurs d'accord les plus fréquentes du feedback généré par l'IA
+// (ex. « ton vision » → « ta vision »). On ne touche qu'aux noms féminins qui
+// commencent par une consonne : devant une voyelle, « ton intro » est correct.
+function fixAccords(fb){
+  const FEM = "vision|voix|phrase|conclusion|structure|posture|respiration|gestuelle|présentation|parole|transition|pause|démonstration|stratégie|technique|progression|prestation|gestion|diction|articulation|prononciation|intonation|performance|force|confiance|crédibilité|persuasion|fin|chute|accroche|question|réponse|réflexion|démarche|méthode|manière|façon|ligne|trame|clarté|vitesse|rapidité|lenteur|cause|solution|proposition|promesse|richesse|situation|ambition|communication|argumentation|narration|description|conviction|émotion|mission|cible|attitude|présence|ouverture|réaction|tension|expression|formulation|pensée|position|scène|salle|foule|équipe"
+    .split("|");
+  const voy = /^[aeiouyhàâäéèêëîïôöùûüœ]/i;
+  const fem = FEM.filter(w => !voy.test(w)).join("|");
+  const re = new RegExp("\\b(T|t|M|m|S|s)(on)\\s+(" + fem + ")(?![\\p{L}])", "gu");
+  const corr = (t) => typeof t !== 'string' ? t : t.replace(re, (m, l, _o, n) => l + "a " + n);
+  const walk = (v) => {
+    if(typeof v === 'string') return corr(v);
+    if(Array.isArray(v)) return v.map(walk);
+    if(v && typeof v === 'object'){ Object.keys(v).forEach(k => { v[k] = walk(v[k]); }); return v; }
+    return v;
+  };
+  return walk(fb);
+}
+
 function detectParasites(t){
   // Chaque mot parasite peut avoir plusieurs graphies selon la transcription
   // ("euh", "euhh", "heu", "hum"...). Les bornes utilisent les lettres Unicode
@@ -3395,6 +3458,7 @@ Priorise TOUJOURS les axes d'amélioration par ordre d'impact réel sur la perfo
 Les corrections linguistiques mineures (catégorie 5) ne doivent apparaître dans les améliorations QUE si les catégories 1 à 4 sont déjà solides — ne jamais remonter un détail linguistique secondaire au détriment d'un enjeu de fond plus important.
 
 IMPORTANT sur la fiabilité de la transcription : le texte ci-dessus vient d'une transcription AUTOMATIQUE qui comporte des erreurs (mots mal compris, mots inventés, phrases absurdes). Tu n'entends pas l'audio. Donc : ne signale JAMAIS de "glissade", de lapsus ou de mot mal prononcé à partir de la transcription, et ne corrige pas un mot qui te semble étrange ou incohérent : suppose d'abord une erreur de transcription et ignore-le. Ne cite jamais un passage dont le sens paraît bizarre. Ne relève une faute de langage que si elle est évidente, répétée et logique (par exemple un accord ou une tournure fautive qui reste cohérente dans la phrase). Concentre ton feedback sur le fond : message, structure, clarté, débit, pauses.
+IMPORTANT sur la langue : écris dans un français impeccable. Vérifie les accords en genre et en nombre, en particulier les déterminants possessifs (« ta vision », « ta conclusion », « ta voix », « ta structure » sont féminins ; « ton intro », « ton idée » s'écrivent avec « ton » devant une voyelle).
 
 Sois concret et transparent : quand c'est pertinent, appuie-toi sur des passages précis de la transcription (courtes citations entre guillemets) plutôt que des conseils génériques, pour que l'apprenant comprenne exactement ce qui fonctionne ou pas dans SON discours à lui.
 
@@ -3434,7 +3498,7 @@ Génère un feedback bienveillant et motivant. Reste concis : chaque point fort 
         throw new Error("JSON reçu mais structure incomplète : " + cleanJson.slice(0,150));
       }
 
-      feedback = currentEx.texteAttendu ? parsed : fixDebitDirection(parsed, debit);
+      feedback = fixAccords(currentEx.texteAttendu ? parsed : fixDebitDirection(parsed, debit));
     }catch(e){
       lastError = e;
       console.warn(`Tentative ${attempt}/2 échouée :`, e.message || e);
@@ -3970,6 +4034,75 @@ function updateNavScore(){
 function showHistoryPage(){
   renderHistory();
   showPage('history');
+}
+
+// ── Exercices pratiques ───────────────────────────────────────────────────────
+const PRACTICE_CATEGORIES = [
+  {id:'ancrage', icon:'🌱', titre:'Ancrage', desc:'Se poser avant de parler', exercices:[
+    {t:'Les pieds dans le sol', d:'1 min', p:"Debout, pieds écartés à la largeur du bassin, genoux légèrement souples. Sens la pression sous tes pieds et répartis ton poids des deux côtés. Reste ainsi 30 secondes avant de dire un mot.", w:"Une base stable rassure le corps et la voix."},
+    {t:'Le fil du sommet du crâne', d:'1 min', p:"Imagine un fil qui tire doucement le haut de ton crâne vers le plafond. Menton parallèle au sol, épaules basses et relâchées, bras le long du corps. Inspire, puis relâche les épaules en expirant.", w:"Tu gagnes en allure sans te raidir."},
+    {t:'Le départ calme', d:'30 s', p:"Avant ta première phrase : inspire par le nez, souris légèrement, regarde la salle, puis compte deux secondes de silence. Commence seulement ensuite.", w:"Ce silence t'installe et capte l'attention du public."}
+  ]},
+  {id:'respiration', icon:'🌬️', titre:'Respiration & trac', desc:'Calmer le stress, soutenir la voix', exercices:[
+    {t:'La respiration abdominale', d:'2 min', p:"Une main sur le ventre. Inspire 4 secondes par le nez en gonflant le ventre, expire 6 secondes par la bouche. Répète 5 fois, sans forcer.", w:"Une expiration plus longue que l'inspiration apaise le rythme du cœur."},
+    {t:"L'expiration longue", d:'1 min', p:"Inspire 4 secondes, expire 8 secondes en soufflant doucement. Répète 3 fois juste avant de monter sur scène.", w:"Idéal quand le trac monte, juste avant de parler."},
+    {t:'Relâcher les tensions', d:'1 min', p:"Serre les poings 5 secondes puis relâche. Monte les épaules vers les oreilles 5 secondes, relâche. Détends la mâchoire en laissant la bouche entrouverte.", w:"Les tensions du corps se retrouvent dans la voix."}
+  ]},
+  {id:'voix', icon:'🎙️', titre:'Voix', desc:'Échauffer, projeter, varier', exercices:[
+    {t:"L'échauffement vocal", d:'2 min', p:"Bâille largement, puis fais vibrer tes lèvres comme un moteur (« brrr ») en glissant du grave à l'aigu, 30 secondes. Termine par un « mmm » doux qui fait vibrer le visage.", w:"Une voix échauffée est plus claire et moins fatiguée."},
+    {t:'Projeter sans crier', d:'2 min', p:"Choisis un point au fond de la pièce et adresse-lui une phrase. Appuie la voix sur le souffle, pas sur la gorge. Si ta gorge pique, tu forces : reviens à un volume plus doux.", w:"Se faire entendre, c'est du souffle, pas du volume."},
+    {t:'Une phrase, trois couleurs', d:'3 min', p:"Dis la même phrase trois fois : sur un ton neutre, enthousiaste, puis grave et posé. Repère les mots clés et insiste un peu dessus.", w:"Varier la voix évite le ton monotone."},
+    {t:'Le stylo entre les dents', d:'2 min', p:"Tiens un stylo en travers, doucement, entre les dents, et lis un paragraphe en articulant. Relis-le ensuite sans stylo : l'articulation est plus nette. Pour aller plus loin, essaie la rubrique Diction.", w:"Tu muscles les lèvres et la langue."}
+  ]},
+  {id:'regard', icon:'👀', titre:'Regard', desc:'Créer le lien avec le public', exercices:[
+    {t:'Les trois personnes', d:'3 min', p:"Imagine trois personnes : une à gauche, une au centre, une à droite. Dis une phrase entière à l'une, puis passe à la suivante pour la phrase d'après.", w:"Un regard par phrase donne une impression de sincérité."},
+    {t:'Une idée, un regard', d:'2 min', p:"Termine chaque idée en regardant la même personne, puis change de personne pour l'idée suivante. Évite de balayer la salle trop vite.", w:"Un regard trop rapide fait nerveux."},
+    {t:"L'objectif de la caméra", d:'2 min', p:"Filme-toi 30 secondes avec le téléphone, en fixant l'objectif (pas l'écran). Revois la vidéo : à quel moment as-tu fui le regard ?", w:"Un excellent moyen de t'observer."}
+  ]},
+  {id:'gestuelle', icon:'🙌', titre:'Gestuelle', desc:'Des mains qui soutiennent le message', exercices:[
+    {t:'La position de départ', d:'1 min', p:"Bras détendus, mains entre la ceinture et le haut du torse, doigts souples. Tes gestes partent de là et reviennent là. Évite les mains dans les poches ou croisées dans le dos.", w:"Une base ouverte donne confiance et laisse tes mains libres."},
+    {t:'Un geste, une idée', d:'3 min', p:"Annonce « trois points » en comptant sur les doigts, puis développe chacun. Pour une idée forte, fais un geste plus ample ; pour une nuance, un geste plus petit.", w:"Le geste doit illustrer le message, pas décorer."},
+    {t:'Avec, puis sans', d:'3 min', p:"Raconte une histoire d'une minute en gardant les bras immobiles, puis raconte-la de nouveau en laissant tes mains parler. Compare les deux, idéalement en vidéo.", w:"Tu trouves vite ton dosage naturel."}
+  ]},
+  {id:'rythme', icon:'⏸️', titre:'Pauses & rythme', desc:'Laisser respirer ton discours', exercices:[
+    {t:'La pause de deux secondes', d:'2 min', p:"Après chaque phrase importante, marque un silence en comptant « un, deux » dans ta tête. Entraîne-toi sur un texte court.", w:"Une pause fait ressortir ce que tu viens de dire."},
+    {t:'Remplacer le « euh » par un silence', d:'3 min', p:"Parle 1 minute sur un sujet simple. Dès que tu sens un « euh » venir, ferme la bouche et inspire en silence. Recommence jusqu'à ce que ça devienne naturel.", w:"Le silence paraît plus sûr de soi que le « euh »."},
+    {t:'Ralentir sur le plus important', d:'2 min', p:"Lis un texte à ton rythme habituel, puis ralentis sur les chiffres et les mots clés. Les passages secondaires peuvent aller un peu plus vite.", w:"Le rythme varié maintient l'attention."}
+  ]}
+];
+
+function showPracticePage(){
+  renderPracticeList();
+  showPage('practice');
+}
+
+function renderPracticeList(){
+  const el = document.getElementById('practice-list');
+  if(!el) return;
+  el.innerHTML = PRACTICE_CATEGORIES.map(c => `
+    <div class="pr-cat" id="pr-${c.id}">
+      <div class="pr-head" onclick="togglePracticeCat('${c.id}')">
+        <div class="pr-ico">${c.icon}</div>
+        <div class="pr-ht">
+          <div class="pr-title">${c.titre}</div>
+          <div class="pr-desc">${c.desc} · ${c.exercices.length} exercices</div>
+        </div>
+        <div class="pr-chev">›</div>
+      </div>
+      <div class="pr-body">
+        ${c.exercices.map(e => `
+          <div class="pr-ex">
+            <div class="pr-ex-t">${e.t}<span class="pr-dur">⏱ ${e.d}</span></div>
+            <p>${e.p}</p>
+            <p class="pr-why">💡 ${e.w}</p>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function togglePracticeCat(id){
+  const el = document.getElementById('pr-'+id);
+  if(el) el.classList.toggle('open');
 }
 
 function showDictionPage(){
